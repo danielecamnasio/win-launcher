@@ -480,7 +480,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             return;
         }
         mSearchExitInProgress = !goingToSearch;
-        mFastScroller.setVisibility(goingToSearch ? INVISIBLE : VISIBLE);
+        mFastScroller.setVisibility(goingToSearch || !showFastScroller ? INVISIBLE : VISIBLE);
         if (goingToSearch) {
             // Fade out the button to pause work apps.
             mWorkManager.onActivePageChanged(SEARCH);

@@ -528,7 +528,8 @@ public class RecyclerViewFastScroller extends View {
     }
 
     public boolean isHitInParent(float x, float y, Point outOffset) {
-        if (mThumbOffsetY < 0) {
+        // Win Launcher: a hidden scrollbar must not catch touches on the right edge.
+        if (mThumbOffsetY < 0 || getVisibility() != VISIBLE) {
             return false;
         }
         getHitRect(sTempRect);

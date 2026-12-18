@@ -110,6 +110,8 @@ public class AlphabeticalAppsList<T extends Context & ActivityContext> implement
     protected final ArrayList<AdapterItem> mAdapterItems = new ArrayList<>();
     // The set of sections that we allow fast-scrolling to (includes non-merged sections)
     private final List<FastScrollSectionInfo> mFastScrollerSections = new ArrayList<>();
+    // Win Launcher: group the apps under letter headings
+    protected boolean mShowSectionHeaders = true;
 
     // The of ordered component names as a result of a search query
     private final ArrayList<AdapterItem> mSearchResults = new ArrayList<>();
@@ -342,6 +344,7 @@ public class AlphabeticalAppsList<T extends Context & ActivityContext> implement
             for (AdapterItem item : mAdapterItems) {
                 item.rowIndex = 0;
                 if (BaseAllAppsAdapter.isDividerViewType(item.viewType)
+                        || item.viewType == BaseAllAppsAdapter.VIEW_TYPE_SECTION_HEADER
                         || BaseAllAppsAdapter.isPrivateSpaceHeaderView(item.viewType)
                         || BaseAllAppsAdapter.isPrivateSpaceSysAppsDividerView(item.viewType)) {
                     numAppsInSection = 0;
@@ -491,12 +494,21 @@ public class AlphabeticalAppsList<T extends Context & ActivityContext> implement
         Log.d(TAG, "Adding apps with sections. HasPrivateApps: " + hasPrivateApps);
         for (int i = 0; i < appList.size(); i++) {
             AppInfo info = appList.get(i);
+            int headerCount = 0;
             // Apply decorator to private apps.
             if (hasPrivateApps) {
                 mAdapterItems.add(AdapterItem.asAppWithDecorationInfo(info,
                         new SectionDecorationInfo(mActivityContext,
                                 getRoundRegions(i, appList.size()))));
             } else {
+                String name = info.sectionName;
+                // Win Launcher: a letter heading above each group of apps, as in the Start menu
+                if (mShowSectionHeaders && name != null && !name.isEmpty()
+                        && !name.equals(lastSectionName)) {
+                    mAdapterItems.add(AdapterItem.asSectionHeader(name));
+                    position++;
+                    headerCount = 1;
+                }
                 mAdapterItems.add(AdapterItem.asApp(info));
             }
 
@@ -509,7 +521,8 @@ public class AlphabeticalAppsList<T extends Context & ActivityContext> implement
                 boolean usePrivateAppScrollerBadge = !Flags.letterFastScroller() && hasPrivateApps;
                 FastScrollSectionInfo sectionInfo = new FastScrollSectionInfo(
                         usePrivateAppScrollerBadge ?
-                                mPrivateProfileAppScrollerBadge : sectionName, position);
+                                mPrivateProfileAppScrollerBadge : sectionName,
+                        position - headerCount);
                 mFastScrollerSections.add(sectionInfo);
             }
             position++;

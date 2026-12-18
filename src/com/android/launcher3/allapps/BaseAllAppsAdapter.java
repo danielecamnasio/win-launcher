@@ -75,6 +75,9 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
     // LC-Feature: Folder support in All Apps, can be any ID
     public static final int VIEW_TYPE_FOLDER = 1 << 10;
 
+    // Win Launcher: letter heading (A, B, C...) above each group of apps
+    public static final int VIEW_TYPE_SECTION_HEADER = 1 << 11;
+
     // Common view type masks
     public static final int VIEW_TYPE_MASK_DIVIDER = VIEW_TYPE_ALL_APPS_DIVIDER;
     public static final int VIEW_TYPE_MASK_ICON = VIEW_TYPE_FOLDER | VIEW_TYPE_ICON;
@@ -138,6 +141,16 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
             return item;
         }
 
+        // Win Launcher: title of a VIEW_TYPE_SECTION_HEADER item
+        public CharSequence sectionTitle;
+
+        /** Factory method for a letter heading shown above a group of apps. */
+        public static AdapterItem asSectionHeader(CharSequence title) {
+            AdapterItem item = new AdapterItem(VIEW_TYPE_SECTION_HEADER);
+            item.sectionTitle = title;
+            return item;
+        }
+
         public static AdapterItem asFolder(FolderInfo folderInfo) {
             AdapterItem item = new AdapterItem(VIEW_TYPE_FOLDER);
             item.folderInfo = folderInfo;
@@ -160,6 +173,9 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
          * as well. Returning true will prevent redrawing of thee item.
          */
         public boolean isContentSame(AdapterItem other) {
+            if (viewType == VIEW_TYPE_SECTION_HEADER) {
+                return android.text.TextUtils.equals(sectionTitle, other.sectionTitle);
+            }
             return itemInfo == null && other.itemInfo == null;
         }
 
@@ -261,6 +277,9 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
                         R.layout.private_space_header, parent, false));
             case VIEW_TYPE_BOTTOM_VIEW_TO_SCROLL_TO:
                 return new ViewHolder(new View(mActivityContext));
+            case VIEW_TYPE_SECTION_HEADER:
+                return new ViewHolder(app.winlauncher.allapps.SectionHeaderView.create(
+                        mActivityContext, parent));
             case VIEW_TYPE_FOLDER:
                 // LC-Feature: Folder support in All Apps
                 FrameLayout fl = new FrameLayout(mActivityContext);
@@ -350,6 +369,10 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
                 adapterItem.decorationInfo =
                         mApps.getPrivateProfileManager().getCurrentState() == STATE_DISABLED ? null
                                 : new SectionDecorationInfo(mActivityContext, ROUND_NOTHING);
+                break;
+            case VIEW_TYPE_SECTION_HEADER:
+                ((android.widget.TextView) holder.itemView).setText(
+                        mApps.getAdapterItems().get(position).sectionTitle);
                 break;
             case VIEW_TYPE_BOTTOM_VIEW_TO_SCROLL_TO:
             case VIEW_TYPE_ALL_APPS_DIVIDER:

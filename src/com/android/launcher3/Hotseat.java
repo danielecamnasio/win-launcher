@@ -204,9 +204,8 @@ public class Hotseat extends FrameLayout implements Insettable {
     }
 
     private void setUpBackground() {
-        // Win Launcher: fixed Fluent acrylic dock background.
-        setBackground(new app.winlauncher.fluent.FluentDockBackground(this,
-                com.android.launcher3.util.Themes.getAttrBoolean(getContext(), R.attr.isMainColorDark)));
+        // Win Launcher: the dock is fully transparent, only its 4 icons are shown.
+        setBackground(null);
     }
 
     @SuppressWarnings("unused")
